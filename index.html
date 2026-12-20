@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thực hành & Chấm điểm Python Lớp 10 - THPT Tân Hà</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Inter cho giao diện và JetBrains Mono/Consolas cho code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F4F7FA;
+        }
+        /* Custom colors matching pedagogical blue */
+        .bg-edu-dark { background-color: #1B4F72; }
+        .bg-edu-primary { background-color: #2980B9; }
+        .text-edu-dark { color: #1B4F72; }
+        .text-edu-primary { color: #2980B9; }
+        .border-edu-primary { border-color: #2980B9; }
+
+        /* Code Editor Styling */
+        .code-font {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        .editor-container {
+            display: flex;
+            background-color: #1E293B;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+        .line-numbers {
+            background-color: #0F172A;
+            color: #64748B;
+            padding: 1rem 0.75rem;
+            text-align: right;
+            user-select: none;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            min-width: 3rem;
+            border-right: 1px solid #334155;
+        }
+        #codeEditor {
+            flex: 1;
+            background-color: #1E293B;
+            color: #E2E8F0;
+            padding: 1rem;
+            border: none;
+            outline: none;
+            resize: vertical;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            tab-size: 4;
+            min-height: 240px;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .dark-scroll::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        .dark-scroll::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-edu-dark text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center border border-white/25 shrink-0">
+                        <!-- Icon Python / Code SVG -->
+                        <svg class="w-7 h-7 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-sky-200">Trường THPT Tân Hà • Tổ Toán - Tin</p>
+                        <h1 class="text-lg sm:text-xl font-bold leading-tight">Hệ thống Thi thực hành & Chấm điểm Python Lớp 10</h1>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs sm:text-sm bg-white/10 px-3 py-1.5 rounded-lg border border-white/15 self-start sm:self-auto">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Bài thi HKI • Chấm tự động offline • Thang điểm 1,00 đ</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Student Info & Class Selection Card -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                <div class="md:col-span-5">
+                    <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Họ và tên học sinh <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="studentName" placeholder="Nhập họ và tên của em (VD: Nguyễn Văn An)"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-edu-primary focus:ring-2 focus:ring-sky-200 outline-none transition text-sm">
+                </div>
+                <div class="md:col-span-3">
+                    <label for="studentClass" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Chọn lớp học
+                    </label>
+                    <select id="studentClass"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-edu-primary focus:ring-2 focus:ring-sky-200 outline-none transition text-sm font-semibold text-edu-dark">
+                        <option value="10H1">10H1 (Nhóm Tự nhiên)</option>
+                        <option value="10H2">10H2 (Nhóm Tự nhiên)</option>
+                        <option value="10H5">10H5 (Nhóm Xã hội)</option>
+                        <option value="10H7">10H7 (Nhóm Xã hội)</option>
+                    </select>
+                </div>
+                <div class="md:col-span-4 flex flex-col sm:flex-row gap-2">
+                    <div id="groupBadge" class="flex-1 flex items-center justify-center px-3 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-edu-dark font-semibold text-sm">
+                        Nhóm Tự nhiên (Đề 1 & 2)
+                    </div>
+                    <button id="randomBtn" type="button"
+                        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-1.5 border border-slate-300 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Ngẫu nhiên</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Problem Tabs -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2" id="problemTabs">
+                <!-- Tabs injected by JS -->
+            </div>
+        </section>
+
+        <!-- Two Column Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Problem Statement & Grading Result -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Problem Description Card -->
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-sky-50 px-5 py-3.5 border-b border-sky-100 flex items-center justify-between">
+                        <h2 id="problemTitle" class="font-bold text-edu-dark text-base sm:text-lg">
+                            Đề 1: Mua hộp bút & tiền dư
+                        </h2>
+                        <span id="problemDifficulty" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                            Tự nhiên
+                        </span>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Yêu cầu đề bài</h3>
+                            <p id="problemDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+                            <ul id="problemSteps" class="mt-2 space-y-1.5 text-sm text-slate-700 list-disc list-inside"></ul>
+                        </div>
+
+                        <!-- Sample Test Box -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Dữ liệu kiểm thử mẫu (Test mẫu)</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div>
+                                    <div class="text-xs font-semibold text-slate-500 mb-1">Đầu vào (Input)</div>
+                                    <pre id="sampleInput" class="code-font bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-800 font-semibold"></pre>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-semibold text-slate-500 mb-1">Đầu ra mong đợi (Output)</div>
+                                    <pre id="sampleOutput" class="code-font bg-white border border-slate-200 rounded-lg px-3 py-2 text-emerald-700 font-semibold"></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hint Banner -->
+                        <div class="bg-blue-50/70 border border-blue-200 rounded-xl px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-blue-900">
+                            <svg class="w-5 h-5 text-edu-primary shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <p><strong>Quy định làm bài:</strong> Học sinh chỉ cần dùng đúng lệnh <code class="code-font bg-white px-1 py-0.5 rounded border border-blue-200">input()</code>, <code class="code-font bg-white px-1 py-0.5 rounded border border-blue-200">print()</code>, <strong>không bắt buộc</strong> phải có chuỗi văn bản nhắc bên trong <code class="code-font">input(...)</code> hay <code class="code-font">print(...)</code>.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Code Editor, Actions & Grading Report -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Editor Card -->
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                            <span class="ml-2 text-sm font-bold text-slate-700">Trình soạn thảo mã Python (<span class="code-font text-edu-primary">main.py</span>)</span>
+                        </div>
+                        <span class="text-xs text-slate-400">Hỗ trợ phím Tab để thụt lề</span>
+                    </div>
+
+                    <div class="editor-container">
+                        <div id="lineNumbers" class="line-numbers code-font">1</div>
+                        <textarea id="codeEditor" class="code-font dark-scroll" spellcheck="false"
+                            placeholder="# Viết chương trình Python tại đây...&#10;"></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="runBtn" type="button"
+                            class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-edu-primary hover:bg-edu-dark text-white font-bold text-sm shadow-sm hover:shadow transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4.5 3.5l11 6.5-11 6.5V3.5z"/>
+                            </svg>
+                            <span>Nộp bài & Chấm điểm</span>
+                        </button>
+                        <button id="clearBtn" type="button"
+                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-300 transition">
+                            Xóa làm lại
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Grading & Output Result Card -->
+                <section id="resultSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-bold text-slate-800 text-base">Kết quả chạy & Bảng điểm chi tiết</h2>
+                            <p id="studentSummary" class="text-xs text-slate-500">Chưa chấm bài. Hãy viết code và bấm "Nộp bài & Chấm điểm".</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-slate-500 uppercase">Tổng điểm:</span>
+                            <span id="totalScoreBadge" class="px-3.5 py-1 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-lg">
+                                0.00 / 1.00
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-5 space-y-5">
+                        <!-- Google Sheets Sync Status Banner -->
+                        <div id="syncBanner" class="hidden rounded-xl border px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span id="syncIcon" class="text-base">⏳</span>
+                                <span id="syncText" class="font-medium">Đang gửi kết quả lên Google Sheet...</span>
+                            </div>
+                            <button id="retrySyncBtn" type="button"
+                                class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition">
+                                Gửi lại
+                            </button>
+                        </div>
+
+                        <!-- Output Console -->
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Kết quả đầu ra (Output khi chạy test mẫu)</h3>
+                            <pre id="consoleOutput" class="code-font bg-slate-900 text-emerald-300 rounded-xl p-4 text-sm min-h-[72px] whitespace-pre-wrap overflow-x-auto border border-slate-700">Chưa có dữ liệu chạy...</pre>
+                        </div>
+
+                        <!-- 4 Criteria Rubric Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                        <th class="py-2.5 px-3">Tiêu chí chấm</th>
+                                        <th class="py-2.5 px-3 w-28 text-center">Trạng thái</th>
+                                        <th class="py-2.5 px-3 w-24 text-center">Điểm</th>
+                                        <th class="py-2.5 px-3">Nhận xét chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rubricBody" class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td class="py-3 px-3 font-medium text-slate-700">1. Câu lệnh nhập dữ liệu</td>
+                                        <td class="py-3 px-3 text-center text-slate-400">—</td>
+                                        <td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td>
+                                        <td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-3 font-medium text-slate-700">2. Tính toán & phép toán</td>
+                                        <td class="py-3 px-3 text-center text-slate-400">—</td>
+                                        <td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td>
+                                        <td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-3 font-medium text-slate-700">3. Câu lệnh xuất dữ liệu</td>
+                                        <td class="py-3 px-3 text-center text-slate-400">—</td>
+                                        <td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td>
+                                        <td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 px-3 font-medium text-slate-700">4. Chạy đúng Test mẫu</td>
+                                        <td class="py-3 px-3 text-center text-slate-400">—</td>
+                                        <td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td>
+                                        <td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        Hệ thống thi thực hành lập trình Python lớp 10 • Trường THPT Tân Hà
+    </footer>
+
+    <script>
+        // ============================================================
+        // 0. CẤU HÌNH LIÊN KẾT GOOGLE SHEETS (Ket-qua-TH-HKI / sheet TH)
+        // ============================================================
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzav-BMXkIe2mn9Voo2HSNnwQKY65A62S8DX36iFVNCePKgamZK7mmEidhJ8SVMFQBD/exec';
+
+        // ============================================================
+        // 1. DỮ LIỆU 4 ĐỀ BÀI (Phân nhóm Xã hội & Tự nhiên tương đương)
+        // ============================================================
+        const PROBLEMS = {
+            // --- NHÓM XÃ HỘI (Đề 1 & Đề 2) ---
+            de1: {
+                id: 'de1',
+                group: 'xahoi',
+                shortTitle: 'Đề 1: Tổng tiền công thợ',
+                title: 'Đề 1: Tính tổng số tiền công thợ theo giờ',
+                badge: 'Lớp Xã hội • Mức dễ',
+                badgeClass: 'bg-emerald-100 text-emerald-800',
+                desc: 'Viết chương trình Python tính tổng số tiền công phải trả cho thợ làm việc theo giờ:',
+                steps: [
+                    'Nhập vào số giờ làm việc gio (kiểu số nguyên) và tiền công cho 1 giờ làm luong (kiểu số thực).',
+                    'Tính tổng số tiền công phải trả.',
+                    'In tổng số tiền công phải trả ra màn hình.'
+                ],
+                sampleInputText: '8\n35000',
+                sampleInputs: ['8', '35000'],
+                sampleOutputText: '280000.0',
+                requiredInputs: 2,
+                requiredCast: ['int', 'float'],
+                checkMath: (code) => {
+                    const hasMul = code.includes('*');
+                    if (hasMul) return { ok: true, msg: 'Đã sử dụng đúng phép toán nhân để tính tổng tiền công.' };
+                    return { ok: false, msg: 'Chưa thấy phép toán tính toán phù hợp (*).' };
+                },
+                checkOutput: (out) => {
+                    const hasTotal = /\b280000(\.0+)?\b/.test(out);
+                    if (hasTotal) return { ok: true, msg: 'Kết quả đầu ra khớp với test mẫu.' };
+                    return { ok: false, msg: 'Kết quả đầu ra chưa khớp với test mẫu (cần 280000 hoặc 280000.0).' };
+                }
+            },
+            de2: {
+                id: 'de2',
+                group: 'xahoi',
+                shortTitle: 'Đề 2: Tổng tiền mua sách',
+                title: 'Đề 2: Tính tổng tiền mua sách',
+                badge: 'Lớp Xã hội • Mức dễ',
+                badgeClass: 'bg-emerald-100 text-emerald-800',
+                desc: 'Viết chương trình Python tính tổng số tiền phải trả khi mua sách:',
+                steps: [
+                    'Nhập vào số lượng quyển sách n (kiểu số nguyên) và đơn giá 1 quyển gia (kiểu số thực).',
+                    'Tính tổng số tiền phải trả.',
+                    'In tổng số tiền phải trả ra màn hình.'
+                ],
+                sampleInputText: '4\n25000',
+                sampleInputs: ['4', '25000'],
+                sampleOutputText: '100000.0',
+                requiredInputs: 2,
+                requiredCast: ['int', 'float'],
+                checkMath: (code) => {
+                    const hasMul = code.includes('*');
+                    if (hasMul) return { ok: true, msg: 'Đã sử dụng đúng phép toán tính tổng tiền.' };
+                    return { ok: false, msg: 'Chưa thấy phép toán tính toán phù hợp (*).' };
+                },
+                checkOutput: (out) => {
+                    const hasTotal = /\b100000(\.0+)?\b/.test(out);
+                    if (hasTotal) return { ok: true, msg: 'Kết quả đầu ra khớp với test mẫu.' };
+                    return { ok: false, msg: 'Kết quả đầu ra chưa khớp với test mẫu (cần 100000 hoặc 100000.0).' };
+                }
+            },
+
+            // --- NHÓM TỰ NHIÊN (Đề 1 & Đề 2) ---
+            de3: {
+                id: 'de3',
+                group: 'tunhien',
+                shortTitle: 'Đề 1: Mua hộp bút & tiền dư',
+                title: 'Đề 1: Mua hộp bút làm phần thưởng và tính tiền dư',
+                badge: 'Lớp Tự nhiên • Nâng cao',
+                badgeClass: 'bg-amber-100 text-amber-800',
+                desc: 'Một lớp học có số tiền quỹ là m đồng dùng để mua hộp bút làm phần thưởng. Biết mỗi hộp bút có giá g đồng. Hãy viết chương trình Python:',
+                steps: [
+                    'Nhập lần lượt 2 số nguyên dương: m (tiền quỹ), g (giá 1 hộp bút).',
+                    'Tính số hộp bút tối đa mua được và số tiền còn dư.',
+                    'In 2 kết quả ra màn hình trên 1 dòng.'
+                ],
+                sampleInputText: '250000\n60000',
+                sampleInputs: ['250000', '60000'],
+                sampleOutputText: '4 10000',
+                requiredInputs: 2,
+                requiredCast: ['int'],
+                checkMath: (code) => {
+                    const hasFloor = code.includes('//');
+                    const hasMod = code.includes('%');
+                    if (hasFloor && hasMod) return { ok: true, msg: 'Đã sử dụng đầy đủ phép chia lấy nguyên (//) và chia lấy dư (%).' };
+                    return { ok: false, msg: 'Chưa đầy đủ các phép toán chia lấy nguyên (//) và chia lấy dư (%).' };
+                },
+                checkOutput: (out) => {
+                    const singleLine = out.trim().split(/\r?\n/).length === 1;
+                    const hasValues = /\b4\b/.test(out) && /\b10000\b/.test(out);
+                    if (hasValues && singleLine) return { ok: true, msg: 'Kết quả đầu ra khớp với test mẫu và in trên 1 dòng.' };
+                    if (hasValues && !singleLine) return { ok: false, msg: 'Giá trị đúng nhưng cần in 2 kết quả trên cùng 1 dòng.' };
+                    return { ok: false, msg: 'Kết quả đầu ra chưa khớp với test mẫu (cần: 4 10000).' };
+                }
+            },
+            de4: {
+                id: 'de4',
+                group: 'tunhien',
+                shortTitle: 'Đề 2: Thuê xe chở khách',
+                title: 'Đề 2: Tính số xe chở đầy người và số người lẻ',
+                badge: 'Lớp Tự nhiên • Nâng cao',
+                badgeClass: 'bg-amber-100 text-amber-800',
+                desc: 'Một đoàn khách du lịch có tổng cộng n người cần thuê xe ô tô để di chuyển, mỗi chiếc xe chở tối đa c người. Hãy viết chương trình Python:',
+                steps: [
+                    'Nhập lần lượt 2 số nguyên dương: n (tổng số người), c (số người tối đa trên 1 xe).',
+                    'Tính số xe chở đầy người tối đa và số người còn lẻ chưa xếp lên xe.',
+                    'In 2 kết quả ra màn hình trên 1 dòng.'
+                ],
+                sampleInputText: '47\n16',
+                sampleInputs: ['47', '16'],
+                sampleOutputText: '2 15',
+                requiredInputs: 2,
+                requiredCast: ['int'],
+                checkMath: (code) => {
+                    const hasFloor = code.includes('//');
+                    const hasMod = code.includes('%');
+                    if (hasFloor && hasMod) return { ok: true, msg: 'Đã sử dụng đầy đủ phép chia lấy nguyên (//) và chia lấy dư (%).' };
+                    return { ok: false, msg: 'Chưa đầy đủ các phép toán chia lấy nguyên (//) và chia lấy dư (%).' };
+                },
+                checkOutput: (out) => {
+                    const singleLine = out.trim().split(/\r?\n/).length === 1;
+                    const hasValues = /\b2\b/.test(out) && /\b15\b/.test(out);
+                    if (hasValues && singleLine) return { ok: true, msg: 'Kết quả đầu ra khớp với test mẫu và in trên 1 dòng.' };
+                    if (hasValues && !singleLine) return { ok: false, msg: 'Giá trị đúng nhưng cần in 2 kết quả trên cùng 1 dòng.' };
+                    return { ok: false, msg: 'Kết quả đầu ra chưa khớp với test mẫu (cần: 2 15).' };
+                }
+            }
+        };
+
+        // ============================================================
+        // 2. BỘ THÔNG DỊCH PYTHON MINI OFFLINE (Bằng JavaScript)
+        // ============================================================
+        function runMiniPython(code, inputs) {
+            let inputIdx = 0;
+            const env = {};
+            const outputs = [];
+            let currentLineBuffer = '';
+
+            function stripComment(line) {
+                let inStr = null;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    if ((ch === '"' || ch === "'") && line[i - 1] !== '\\') {
+                        inStr = inStr === ch ? null : (inStr || ch);
+                    } else if (ch === '#' && !inStr) {
+                        return line.slice(0, i);
+                    }
+                }
+                return line;
+            }
+
+            const builtins = {
+                input: (prompt) => {
+                    if (inputIdx < inputs.length) {
+                        return String(inputs[inputIdx++]);
+                    }
+                    throw new Error('Chương trình gọi input() nhiều hơn số dữ liệu đầu vào của test mẫu.');
+                },
+                int: (v) => {
+                    const n = parseInt(v, 10);
+                    if (isNaN(n)) throw new Error(`Không thể chuyển "${v}" sang kiểu int.`);
+                    return n;
+                },
+                float: (v) => {
+                    const n = parseFloat(v);
+                    if (isNaN(n)) throw new Error(`Không thể chuyển "${v}" sang kiểu float.`);
+                    return n;
+                },
+                str: (v) => String(v),
+                round: (v, d = 0) => Number(v.toFixed(d)),
+                abs: (v) => Math.abs(v)
+            };
+
+            function convertFloorDiv(expr) {
+                while (expr.includes('//')) {
+                    const idx = expr.indexOf('//');
+                    let l = idx - 1;
+                    while (l >= 0 && expr[l] === ' ') l--;
+                    let paren = 0;
+                    let leftStart = l;
+                    while (leftStart >= 0) {
+                        const c = expr[leftStart];
+                        if (c === ')') paren++;
+                        else if (c === '(') {
+                            if (paren === 0) break;
+                            paren--;
+                        } else if (paren === 0 && /[\+\-\*\/%,:=]/.test(c)) {
+                            break;
+                        }
+                        leftStart--;
+                    }
+                    leftStart++;
+                    const leftOperand = expr.slice(leftStart, idx).trim();
+
+                    let r = idx + 2;
+                    while (r < expr.length && expr[r] === ' ') r++;
+                    paren = 0;
+                    let rightEnd = r;
+                    while (rightEnd < expr.length) {
+                        const c = expr[rightEnd];
+                        if (c === '(') paren++;
+                        else if (c === ')') {
+                            if (paren === 0) break;
+                            paren--;
+                        } else if (paren === 0 && /[\+\-\*\/%,:=]/.test(c)) {
+                            break;
+                        }
+                        rightEnd++;
+                    }
+                    const rightOperand = expr.slice(r, rightEnd).trim();
+                    expr = expr.slice(0, leftStart) + `Math.floor((${leftOperand})/(${rightOperand}))` + expr.slice(rightEnd);
+                }
+                return expr;
+            }
+
+            function evalExpr(rawExpr) {
+                let expr = rawExpr.trim();
+                if (!expr) return undefined;
+                expr = convertFloorDiv(expr);
+                const keys = Object.keys(env);
+                const vals = Object.values(env);
+                const bKeys = Object.keys(builtins);
+                const bVals = Object.values(builtins);
+                try {
+                    const fn = new Function(...bKeys, ...keys, `"use strict"; return (${expr});`);
+                    return fn(...bVals, ...vals);
+                } catch (e) {
+                    throw new Error(`Lỗi cú pháp hoặc biểu thức "${rawExpr}": ${e.message}`);
+                }
+            }
+
+            function splitArgs(str) {
+                const args = [];
+                let cur = '';
+                let paren = 0;
+                let inStr = null;
+                for (let i = 0; i < str.length; i++) {
+                    const ch = str[i];
+                    if ((ch === '"' || ch === "'") && str[i - 1] !== '\\') {
+                        inStr = inStr === ch ? null : (inStr || ch);
+                    } else if (!inStr) {
+                        if (ch === '(') paren++;
+                        else if (ch === ')') paren--;
+                        else if (ch === ',' && paren === 0) {
+                            args.push(cur.trim());
+                            cur = '';
+                            continue;
+                        }
+                    }
+                    cur += ch;
+                }
+                if (cur.trim()) args.push(cur.trim());
+                return args;
+            }
+
+            function formatPyVal(val) {
+                return String(val);
+            }
+
+            const lines = code.split(/\r?\n/);
+            for (let i = 0; i < lines.length; i++) {
+                const lineNum = i + 1;
+                const clean = stripComment(lines[i]).trim();
+                if (!clean) continue;
+
+                try {
+                    if (/^print\s*\(/.test(clean) && clean.endsWith(')')) {
+                        const inner = clean.slice(clean.indexOf('(') + 1, -1);
+                        const rawArgs = splitArgs(inner);
+                        let sep = ' ';
+                        let end = '\n';
+                        const values = [];
+
+                        for (const arg of rawArgs) {
+                            const sepMatch = arg.match(/^sep\s*=\s*(.+)$/);
+                            const endMatch = arg.match(/^end\s*=\s*(.+)$/);
+                            if (sepMatch) {
+                                sep = String(evalExpr(sepMatch[1]));
+                            } else if (endMatch) {
+                                end = String(evalExpr(endMatch[1]));
+                            } else {
+                                values.push(formatPyVal(evalExpr(arg)));
+                            }
+                        }
+                        currentLineBuffer += values.join(sep) + end;
+                        if (end.includes('\n')) {
+                            outputs.push(currentLineBuffer);
+                            currentLineBuffer = '';
+                        }
+                        continue;
+                    }
+
+                    let eqIdx = -1;
+                    let inStr = null;
+                    let paren = 0;
+                    for (let j = 0; j < clean.length; j++) {
+                        const c = clean[j];
+                        if ((c === '"' || c === "'") && clean[j - 1] !== '\\') {
+                            inStr = inStr === c ? null : (inStr || c);
+                        } else if (!inStr) {
+                            if (c === '(') paren++;
+                            else if (c === ')') paren--;
+                            else if (c === '=' && paren === 0 && clean[j + 1] !== '=' && clean[j - 1] !== '!' && clean[j - 1] !== '<' && clean[j - 1] !== '>') {
+                                eqIdx = j;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (eqIdx !== -1) {
+                        const lhs = clean.slice(0, eqIdx).trim();
+                        const rhs = clean.slice(eqIdx + 1).trim();
+                        const vars = splitArgs(lhs);
+                        const exprs = splitArgs(rhs);
+
+                        if (vars.length === exprs.length) {
+                            const evaluated = exprs.map(e => evalExpr(e));
+                            for (let k = 0; k < vars.length; k++) {
+                                if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(vars[k])) {
+                                    throw new Error(`Tên biến không hợp lệ: "${vars[k]}"`);
+                                }
+                                env[vars[k]] = evaluated[k];
+                            }
+                        } else {
+                            throw new Error('Số lượng biến và giá trị ở hai vế lệnh gán không khớp.');
+                        }
+                    } else {
+                        evalExpr(clean);
+                    }
+                } catch (err) {
+                    return { error: `Dòng ${lineNum}: ${err.message}`, output: outputs.join('') + currentLineBuffer };
+                }
+            }
+
+            if (currentLineBuffer) outputs.push(currentLineBuffer);
+            return { error: null, output: outputs.join('').trim() };
+        }
+
+        // ============================================================
+        // 3. QUẢN LÝ TRẠNG THÁI & GIAO DIỆN
+        // ============================================================
+        let currentProblemId = 'de3';
+        let hasGradedCurrent = false;
+        let lastPayload = null;
+
+        const studentNameInput = document.getElementById('studentName');
+        const studentClassSelect = document.getElementById('studentClass');
+        const groupBadge = document.getElementById('groupBadge');
+        const problemTabs = document.getElementById('problemTabs');
+        const problemTitle = document.getElementById('problemTitle');
+        const problemDifficulty = document.getElementById('problemDifficulty');
+        const problemDesc = document.getElementById('problemDesc');
+        const problemSteps = document.getElementById('problemSteps');
+        const sampleInput = document.getElementById('sampleInput');
+        const sampleOutput = document.getElementById('sampleOutput');
+        const codeEditor = document.getElementById('codeEditor');
+        const lineNumbers = document.getElementById('lineNumbers');
+        const consoleOutput = document.getElementById('consoleOutput');
+        const rubricBody = document.getElementById('rubricBody');
+        const totalScoreBadge = document.getElementById('totalScoreBadge');
+        const studentSummary = document.getElementById('studentSummary');
+        const syncBanner = document.getElementById('syncBanner');
+        const syncIcon = document.getElementById('syncIcon');
+        const syncText = document.getElementById('syncText');
+        const retrySyncBtn = document.getElementById('retrySyncBtn');
+
+        function getGroupByClass(cls) {
+            return (cls === '10H1' || cls === '10H2') ? 'tunhien' : 'xahoi';
+        }
+
+        function getProblemIdsByGroup(group) {
+            return group === 'tunhien' ? ['de3', 'de4'] : ['de1', 'de2'];
+        }
+
+        function updateLineNumbers() {
+            const count = codeEditor.value.split('\n').length;
+            let html = '';
+            for (let i = 1; i <= count; i++) {
+                html += i + '\n';
+            }
+            lineNumbers.textContent = html.trimEnd();
+        }
+
+        function setSyncBanner(state, message, showRetry = false) {
+            syncBanner.classList.remove('hidden', 'bg-amber-50', 'border-amber-200', 'text-amber-900',
+                'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+                'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (state === 'pending') {
+                syncBanner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+                syncIcon.textContent = '⏳';
+            } else if (state === 'ok') {
+                syncBanner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                syncIcon.textContent = '✅';
+            } else if (state === 'error') {
+                syncBanner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                syncIcon.textContent = '⚠️';
+            }
+            syncText.textContent = message;
+            retrySyncBtn.classList.toggle('hidden', !showRetry);
+        }
+
+        async function sendResultToSheet(payload) {
+            if (!GOOGLE_SCRIPT_URL) {
+                setSyncBanner('error', 'Chưa cấu hình đường dẫn Google Apps Script.', false);
+                return;
+            }
+            setSyncBanner('pending', 'Đang gửi kết quả bài làm về Google Sheet (sheet TH)...', false);
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                setSyncBanner('ok', 'Đã gửi kết quả bài làm về Google Sheet (sheet TH) thành công!', false);
+            } catch (err) {
+                setSyncBanner('error', 'Không gửi được kết quả lên Google Sheet (lỗi kết nối mạng). Em bấm "Gửi lại" để thử lại nhé.', true);
+            }
+        }
+
+        function renderTabs() {
+            const cls = studentClassSelect.value;
+            const group = getGroupByClass(cls);
+            const ids = getProblemIdsByGroup(group);
+
+            if (group === 'tunhien') {
+                groupBadge.textContent = 'Nhóm Tự nhiên (Đề 1 & 2)';
+                groupBadge.className = 'flex-1 flex items-center justify-center px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold text-sm';
+            } else {
+                groupBadge.textContent = 'Nhóm Xã hội (Đề 1 & 2)';
+                groupBadge.className = 'flex-1 flex items-center justify-center px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-sm';
+            }
+
+            if (!ids.includes(currentProblemId)) {
+                currentProblemId = ids[0];
+            }
+
+            problemTabs.innerHTML = ids.map(id => {
+                const p = PROBLEMS[id];
+                const isActive = id === currentProblemId;
+                return `
+                    <button type="button" onclick="selectProblem('${id}')"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold transition border ${isActive
+                            ? 'bg-edu-primary text-white border-edu-primary shadow-sm'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                        ${p.shortTitle}
+                    </button>
+                `;
+            }).join('');
+
+            renderProblem();
+        }
+
+        function selectProblem(id) {
+            currentProblemId = id;
+            hasGradedCurrent = false;
+            lastPayload = null;
+            codeEditor.value = '';
+            updateLineNumbers();
+            renderTabs();
+            resetGradingDisplay();
+        }
+
+        function renderProblem() {
+            const p = PROBLEMS[currentProblemId];
+            problemTitle.textContent = p.title;
+            problemDifficulty.textContent = p.badge;
+            problemDifficulty.className = `px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${p.badgeClass}`;
+            problemDesc.textContent = p.desc;
+            problemSteps.innerHTML = p.steps.map(s => `<li>${s}</li>`).join('');
+            sampleInput.textContent = p.sampleInputText;
+            sampleOutput.textContent = p.sampleOutputText;
+        }
+
+        function resetGradingDisplay() {
+            syncBanner.classList.add('hidden');
+            retrySyncBtn.classList.add('hidden');
+            consoleOutput.textContent = 'Chưa có dữ liệu chạy...';
+            consoleOutput.className = 'code-font bg-slate-900 text-emerald-300 rounded-xl p-4 text-sm min-h-[72px] whitespace-pre-wrap overflow-x-auto border border-slate-700';
+            totalScoreBadge.textContent = '0.00 / 1.00';
+            totalScoreBadge.className = 'px-3.5 py-1 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-lg';
+            studentSummary.textContent = 'Chưa chấm bài. Hãy viết code và bấm "Nộp bài & Chấm điểm".';
+            rubricBody.innerHTML = `
+                <tr><td class="py-3 px-3 font-medium text-slate-700">1. Câu lệnh nhập dữ liệu</td><td class="py-3 px-3 text-center text-slate-400">—</td><td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td><td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td></tr>
+                <tr><td class="py-3 px-3 font-medium text-slate-700">2. Tính toán & phép toán</td><td class="py-3 px-3 text-center text-slate-400">—</td><td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td><td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td></tr>
+                <tr><td class="py-3 px-3 font-medium text-slate-700">3. Câu lệnh xuất dữ liệu</td><td class="py-3 px-3 text-center text-slate-400">—</td><td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td><td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td></tr>
+                <tr><td class="py-3 px-3 font-medium text-slate-700">4. Chạy đúng Test mẫu</td><td class="py-3 px-3 text-center text-slate-400">—</td><td class="py-3 px-3 text-center font-semibold text-slate-500">0.00 / 0.25</td><td class="py-3 px-3 text-slate-400 text-xs">Chờ chấm...</td></tr>
+            `;
+        }
+
+        // ============================================================
+        // 4. HỆ THỐNG CHẤM ĐIỂM TỰ ĐỘNG & GỬI GOOGLE SHEET
+        // ============================================================
+        function gradeCode() {
+            const code = codeEditor.value;
+            const p = PROBLEMS[currentProblemId];
+            const name = studentNameInput.value.trim();
+            const cls = studentClassSelect.value;
+
+            if (!name) {
+                alert('Em vui lòng nhập Họ và tên học sinh trước khi nộp bài nhé!');
+                studentNameInput.focus();
+                return;
+            }
+
+            if (!code.trim()) {
+                consoleOutput.textContent = 'Lỗi: Em chưa nhập đoạn code Python nào!';
+                consoleOutput.className = 'code-font bg-slate-900 text-rose-400 rounded-xl p-4 text-sm min-h-[72px] whitespace-pre-wrap overflow-x-auto border border-rose-500/40';
+                return;
+            }
+
+            // Tiêu chí 1: Câu lệnh nhập dữ liệu (0.25đ)
+            const inputMatches = code.match(/\binput\s*\(/g) || [];
+            const hasAllInputs = inputMatches.length >= p.requiredInputs;
+            const hasRequiredCast = p.requiredCast.every(cast => new RegExp(`\\b${cast}\\s*\\(`).test(code));
+            let c1 = { ok: false, msg: '' };
+            if (hasAllInputs && hasRequiredCast) {
+                c1 = { ok: true, msg: `Đã dùng đủ ${inputMatches.length} lệnh input() và ép kiểu (${p.requiredCast.join(', ')}) phù hợp.` };
+            } else if (!hasAllInputs) {
+                c1 = { ok: false, msg: `Cần ${p.requiredInputs} lệnh input(), hiện mới thấy ${inputMatches.length} lệnh.` };
+            } else {
+                c1 = { ok: false, msg: `Thiếu hàm ép kiểu phù hợp (${p.requiredCast.join(', ')}).` };
+            }
+
+            // Tiêu chí 2: Tính toán & phép toán (0.25đ)
+            const c2 = p.checkMath(code);
+
+            // Tiêu chí 3: Câu lệnh xuất dữ liệu (0.25đ)
+            const hasPrint = /\bprint\s*\(/.test(code);
+            const c3 = hasPrint
+                ? { ok: true, msg: 'Đã sử dụng câu lệnh print() để in kết quả ra màn hình.' }
+                : { ok: false, msg: 'Chưa thấy câu lệnh print() để xuất kết quả.' };
+
+            // Tiêu chí 4: Chạy thực thi với test mẫu (0.25đ)
+            const runResult = runMiniPython(code, p.sampleInputs);
+            let c4 = { ok: false, msg: '' };
+            if (runResult.error) {
+                consoleOutput.textContent = runResult.error + (runResult.output ? `\n\nĐầu ra trước khi lỗi:\n${runResult.output}` : '');
+                consoleOutput.className = 'code-font bg-slate-900 text-rose-400 rounded-xl p-4 text-sm min-h-[72px] whitespace-pre-wrap overflow-x-auto border border-rose-500/40';
+                c4 = { ok: false, msg: `Chương trình bị lỗi khi chạy: ${runResult.error}` };
+            } else {
+                consoleOutput.textContent = runResult.output || '(Chương trình chạy xong nhưng không in ra kết quả nào)';
+                consoleOutput.className = 'code-font bg-slate-900 text-emerald-300 rounded-xl p-4 text-sm min-h-[72px] whitespace-pre-wrap overflow-x-auto border border-slate-700';
+                c4 = p.checkOutput(runResult.output);
+            }
+
+            const criteria = [
+                { name: '1. Câu lệnh nhập dữ liệu', ...c1 },
+                { name: '2. Tính toán & phép toán', ...c2 },
+                { name: '3. Câu lệnh xuất dữ liệu', ...c3 },
+                { name: '4. Chạy đúng Test mẫu', ...c4 }
+            ];
+
+            const total = Number(criteria.reduce((sum, item) => sum + (item.ok ? 0.25 : 0), 0).toFixed(2));
+            hasGradedCurrent = true;
+
+            // Cập nhật giao diện bảng điểm
+            studentSummary.textContent = `Học sinh: ${name} • Lớp: ${cls} • Bài: ${p.shortTitle}`;
+            totalScoreBadge.textContent = `${total.toFixed(2)} / 1.00`;
+            if (total === 1) {
+                totalScoreBadge.className = 'px-3.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-lg';
+            } else if (total >= 0.5) {
+                totalScoreBadge.className = 'px-3.5 py-1 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-lg';
+            } else {
+                totalScoreBadge.className = 'px-3.5 py-1 rounded-xl bg-rose-100 text-rose-800 border border-rose-300 font-extrabold text-lg';
+            }
+
+            rubricBody.innerHTML = criteria.map(item => `
+                <tr class="${item.ok ? 'bg-emerald-50/30' : 'bg-rose-50/20'}">
+                    <td class="py-3 px-3 font-semibold text-slate-800">${item.name}</td>
+                    <td class="py-3 px-3 text-center">
+                        ${item.ok
+                            ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Đạt</span>'
+                            : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">✗ Chưa đạt</span>'
+                        }
+                    </td>
+                    <td class="py-3 px-3 text-center font-bold ${item.ok ? 'text-emerald-700' : 'text-rose-600'}">
+                        ${item.ok ? '+0.25' : '0.00'}
+                    </td>
+                    <td class="py-3 px-3 text-xs ${item.ok ? 'text-slate-700' : 'text-rose-700'} leading-relaxed">
+                        ${item.msg}
+                    </td>
+                </tr>
+            `).join('');
+
+            // Tóm tắt chi tiết 4 tiêu chí để ghi vào cột G (Chi-tiet)
+            const detailsText = criteria.map(item =>
+                `${item.name}: ${item.ok ? 'Đạt (+0.25)' : 'Chưa đạt (0.00)'}`
+            ).join(' | ');
+
+            lastPayload = {
+                submittedAt: new Date().toISOString(),
+                studentName: name,
+                studentClass: cls,
+                problemTitle: p.shortTitle,
+                code: code,
+                score: total,
+                details: detailsText
+            };
+
+            sendResultToSheet(lastPayload);
+        }
+
+        // ============================================================
+        // 5. GẮN SỰ KIỆN
+        // ============================================================
+        studentClassSelect.addEventListener('change', () => {
+            hasGradedCurrent = false;
+            lastPayload = null;
+            codeEditor.value = '';
+            updateLineNumbers();
+            renderTabs();
+            resetGradingDisplay();
+        });
+
+        document.getElementById('randomBtn').addEventListener('click', () => {
+            const ids = getProblemIdsByGroup(getGroupByClass(studentClassSelect.value));
+            const nextId = ids[Math.floor(Math.random() * ids.length)];
+            selectProblem(nextId);
+        });
+
+        document.getElementById('runBtn').addEventListener('click', gradeCode);
+
+        retrySyncBtn.addEventListener('click', () => {
+            if (lastPayload) {
+                sendResultToSheet(lastPayload);
+            }
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            codeEditor.value = '';
+            lastPayload = null;
+            updateLineNumbers();
+            resetGradingDisplay();
+            codeEditor.focus();
+        });
+
+        codeEditor.addEventListener('input', updateLineNumbers);
+        codeEditor.addEventListener('scroll', () => {
+            lineNumbers.scrollTop = codeEditor.scrollTop;
+        });
+
+        // Hỗ trợ phím Tab trong trình soạn thảo code
+        codeEditor.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = codeEditor.selectionStart;
+                const end = codeEditor.selectionEnd;
+                codeEditor.value = codeEditor.value.substring(0, start) + '    ' + codeEditor.value.substring(end);
+                codeEditor.selectionStart = codeEditor.selectionEnd = start + 4;
+                updateLineNumbers();
+            }
+        });
+
+        // Khởi tạo ban đầu
+        renderTabs();
+        updateLineNumbers();
+    </script>
+</body>
+</html>
